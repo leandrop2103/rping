@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Do not remove this test for UTF-8: if “Ω” doesn’t appear as greek uppercase omega letter enclosed in quotation marks, you should use an editor that supports UTF-8, not this one. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>rping</id>
+    <version>0.1.0</version>
+    <packageSourceUrl>https://github.com/leandrop2103/rping</packageSourceUrl>
+    <owners>leandrop2103</owners>
+    <title>rping</title>
+    <authors>leandrop2103</authors>
+    <projectUrl>https://github.com/leandrop2103/rping</projectUrl>
+    <licenseUrl>https://github.com/leandrop2103/rping/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/leandrop2103/rping</projectSourceUrl>
+    <docsUrl>https://github.com/leandrop2103/rping/blob/main/docs/DOCUMENTATION_PT.md</docsUrl>
+    <bugTrackerUrl>https://github.com/leandrop2103/rping/issues</bugTrackerUrl>
+    <tags>rping ping icmp network rust cli latency ipv4 ipv6</tags>
+    <summary>Reimplementação moderna, de alta performance e com saída colorida em Rust do clássico ping.</summary>
+    <description><![CDATA[
+# rping
+
+Uma reimplementação moderna, ultrarrápida e com saída colorida do utilitário tradicional `ping` escrita em **Rust**.
+
+### Destaques
+- **Sem elevação de privilégios (UAC)**: Utiliza a API oficial Windows IP Helper (`iphlpapi.dll`), funcionando para usuários comuns sem precisar de Administrador.
+- **Saída colorida com RTT em tempo real**: Verde para conexões rápidas, amarelo para latência moderada e vermelho para alta latência/perdas.
+- **Sintaxe Híbrida**: Aceita tanto parâmetros clássicos do Windows (`-n`, `-l`) quanto do Linux (`-c`, `-s`).
+- **Suporte a IPv4 e IPv6**: Resolução de nomes e pings nativos em ambas as pilhas.
+- **Binário Standalone**: Otimizado com LTO, CRT estático e zero dependências externas.
+]]></description>
+    <releaseNotes>https://github.com/leandrop2103/rping/releases/tag/v0.1.0</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

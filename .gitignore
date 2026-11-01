@@ -3,5 +3,6 @@ target/
 *.pdb
 *.exe
 *.zip
+*.nupkg
 __pycache__/
 *.pyc
