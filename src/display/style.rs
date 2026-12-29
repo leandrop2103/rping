@@ -157,17 +157,17 @@ impl Style {
         }
     }
 
-    /// Formata a contagem de pacotes transmitidos com destaque (ciano brilhante).
+    /// Formata a contagem de pacotes transmitidos (apenas o número em ciano brilhante).
     #[must_use]
     pub fn color_transmitted(&self, count: u64) -> String {
         if self.enabled {
-            format!("\x1b[1;36m{count} pacotes transmitidos\x1b[0m")
+            format!("\x1b[1;36m{count}\x1b[0m pacotes transmitidos")
         } else {
             format!("{count} pacotes transmitidos")
         }
     }
 
-    /// Formata a contagem de pacotes recebidos com cor condicional de status.
+    /// Formata a contagem de pacotes recebidos (apenas o número com cor condicional de status).
     #[must_use]
     pub fn color_received(&self, received: u64, transmitted: u64) -> String {
         if !self.enabled {
@@ -175,11 +175,11 @@ impl Style {
         }
 
         if received == transmitted && transmitted > 0 {
-            format!("\x1b[1;32m{received} recebidos\x1b[0m")
+            format!("\x1b[1;32m{received}\x1b[0m recebidos")
         } else if received > 0 {
-            format!("\x1b[1;33m{received} recebidos\x1b[0m")
+            format!("\x1b[1;33m{received}\x1b[0m recebidos")
         } else {
-            format!("\x1b[1;31m{received} recebidos\x1b[0m")
+            format!("\x1b[1;31m{received}\x1b[0m recebidos")
         }
     }
 
@@ -315,10 +315,14 @@ mod tests {
         assert_eq!(style.color_received(8, 8), "8 recebidos");
 
         let style_colored = Style { enabled: true };
-        assert!(style_colored
-            .color_transmitted(8)
-            .contains("8 pacotes transmitidos"));
-        assert!(style_colored.color_received(8, 8).contains("\x1b[1;32m"));
+        assert_eq!(
+            style_colored.color_transmitted(8),
+            "\x1b[1;36m8\x1b[0m pacotes transmitidos"
+        );
+        assert_eq!(
+            style_colored.color_received(8, 8),
+            "\x1b[1;32m8\x1b[0m recebidos"
+        );
         assert!(style_colored.color_received(4, 8).contains("\x1b[1;33m"));
         assert!(style_colored.color_received(0, 8).contains("\x1b[1;31m"));
     }

@@ -4,6 +4,7 @@ pub mod style;
 
 use crate::cli::TimestampMode;
 use crate::stats::StatsSummary;
+use std::cell::Cell;
 use std::io::{self, Write};
 use std::net::IpAddr;
 use std::time::Duration;
@@ -15,18 +16,40 @@ pub struct Printer {
     quiet: bool,
     audible: bool,
     timestamp_mode: TimestampMode,
+    line_numbers: bool,
+    line_counter: Cell<u64>,
 }
 
 impl Printer {
     /// Cria uma nova instância do formatador de saída.
     #[must_use]
-    pub fn new(no_color: bool, quiet: bool, audible: bool, timestamp_mode: TimestampMode) -> Self {
+    #[allow(clippy::fn_params_excessive_bools)]
+    pub fn new(
+        no_color: bool,
+        quiet: bool,
+        audible: bool,
+        timestamp_mode: TimestampMode,
+        line_numbers: bool,
+    ) -> Self {
         Self {
             style: Style::new(no_color),
             quiet,
             audible,
             timestamp_mode,
+            line_numbers,
+            line_counter: Cell::new(0),
         }
+    }
+
+    /// Retorna o prefixo de numeração de linha (`N: `) se `-L` estiver habilitado,
+    /// incrementando o contador interno a cada resposta impressa.
+    fn line_prefix(&self) -> String {
+        if !self.line_numbers {
+            return String::new();
+        }
+        let n = self.line_counter.get().saturating_add(1);
+        self.line_counter.set(n);
+        format!("{n}: ")
     }
 
     /// Emite sinal sonoro (beep/bell) se a opção estiver habilitada.
@@ -95,11 +118,12 @@ impl Printer {
         let colored_ttl = self.style.color_ttl(ttl);
         let colored_rtt = self.style.color_rtt(rtt_ms);
         let ts_prefix = self.timestamp_prefix();
+        let line_prefix = self.line_prefix();
 
         let mut out = io::stdout().lock();
         writeln!(
             out,
-            "{ts_prefix}{colored_bytes} de {colored_ip}: {colored_seq} {colored_ttl} tempo={colored_rtt}"
+            "{line_prefix}{ts_prefix}{colored_bytes} de {colored_ip}: {colored_seq} {colored_ttl} tempo={colored_rtt}"
         )?;
         out.flush()
     }
@@ -114,9 +138,10 @@ impl Printer {
         }
 
         let ts_prefix = self.timestamp_prefix();
+        let line_prefix = self.line_prefix();
         let msg = format!("Tempo limite esgotado para icmp_seq {seq}");
         let mut out = io::stdout().lock();
-        writeln!(out, "{ts_prefix}{}", self.style.bold_red(&msg))?;
+        writeln!(out, "{line_prefix}{ts_prefix}{}", self.style.bold_red(&msg))?;
         out.flush()
     }
 
@@ -140,8 +165,13 @@ impl Printer {
             |ip| format!("De {ip} icmp_seq={seq}: {message}"),
         );
 
+        let line_prefix = self.line_prefix();
         let mut out = io::stdout().lock();
-        writeln!(out, "{ts_prefix}{}", self.style.bold_yellow(&prefix))?;
+        writeln!(
+            out,
+            "{line_prefix}{ts_prefix}{}",
+            self.style.bold_yellow(&prefix)
+        )?;
         out.flush()
     }
 
@@ -257,13 +287,24 @@ mod tests {
 
     #[test]
     fn test_timestamp_prefix_disabled() {
-        let printer = Printer::new(false, false, false, TimestampMode::None);
+        let printer = Printer::new(false, false, false, TimestampMode::None, false);
         assert_eq!(printer.timestamp_prefix(), "");
     }
 
     #[test]
+    fn test_line_prefix() {
+        let disabled = Printer::new(true, false, false, TimestampMode::None, false);
+        assert_eq!(disabled.line_prefix(), "");
+
+        let enabled = Printer::new(true, false, false, TimestampMode::None, true);
+        assert_eq!(enabled.line_prefix(), "1: ");
+        assert_eq!(enabled.line_prefix(), "2: ");
+        assert_eq!(enabled.line_prefix(), "3: ");
+    }
+
+    #[test]
     fn test_timestamp_prefix_human() {
-        let printer = Printer::new(true, false, false, TimestampMode::Human);
+        let printer = Printer::new(true, false, false, TimestampMode::Human, false);
         let prefix = printer.timestamp_prefix();
         assert!(prefix.starts_with('['));
         assert!(prefix.ends_with("] "));

@@ -57,6 +57,10 @@ pub struct Cli {
     #[arg(long = "th", alias = "timestamp-human")]
     pub timestamp_human: bool,
 
+    /// Numera cada resposta com a contagem sequencial (`1: ...`, `2: ...`)
+    #[arg(short = 'L', long = "line-numbers")]
+    pub line_numbers: bool,
+
     /// Tempo limite de espera por resposta em segundos
     #[arg(
         short = 'W',
@@ -170,5 +174,16 @@ mod tests {
         let cli = Cli::parse_from_args(["rping", "-n", "4", "-l", "128", "1.1.1.1"]);
         assert_eq!(cli.count, Some(4));
         assert_eq!(cli.size, 128);
+        assert!(!cli.line_numbers);
+    }
+
+    #[test]
+    fn test_line_numbers_flag() {
+        let cli = Cli::parse_from_args(["rping", "-L", "1.1.1.1"]);
+        assert!(cli.line_numbers);
+
+        let cli_long = Cli::parse_from_args(["rping", "--line-numbers", "-l", "64", "1.1.1.1"]);
+        assert!(cli_long.line_numbers);
+        assert_eq!(cli_long.size, 64);
     }
 }

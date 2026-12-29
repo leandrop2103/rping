@@ -34,7 +34,9 @@ Projetado especificamente para rodar nativamente e com máxima performance no **
 - **Carimbos de Data/Hora (Timestamps)**:
   - `-t`: Exibe timestamp Unix epoch com precisão de microssegundos.
   - `-th`: Exibe timestamp local para humanos no formato `dd/mm-hh:mm:ss`.
-- **Compatibilidade Híbrida Windows / Linux**:
+- **Numeração de Respostas**:
+  - `-L` / `--line-numbers`: Prefixa cada resposta com a contagem sequencial (`1: ...`, `2: ...`).
+ Híbrida Windows / Linux**:
   - Aceita tanto `-c` (Linux) quanto `-n` (Windows) para contagem de pacotes.
   - Aceita tanto `-s` (Linux) quanto `-l` (Windows) para tamanho do payload.
 
@@ -94,6 +96,7 @@ Opções:
   -T, --ttl <TTL>            Tempo de vida (TTL) do pacote IP em saltos (1-255) [padrão: 64]
   -t, --timestamp            Exibe carimbo de data/hora UNIX epoch em cada resposta
       -th, --th              Exibe carimbo de data/hora em formato humano (dd/mm-hh:mm:ss)
+  -L, --line-numbers         Numera cada resposta com a contagem sequencial (1: ..., 2: ...)
   -W, --timeout <SEGUNDOS>   Tempo limite de espera por resposta em segundos [padrão: 1.0]
   -w, --deadline <SEGUNDOS>  Encerra após o tempo limite (deadline) em segundos, independentemente da contagem
   -4, --ipv4                 Força resolução de nomes para IPv4
@@ -117,6 +120,9 @@ Opções:
 
 # Ping com timestamp unix epoch
 .\rping.exe -t -c 4 1.1.1.1
+
+# Numerando cada resposta (1: ..., 2: ...)
+.\rping.exe -L -c 4 1.1.1.1
 
 # Ping contínuo (Ctrl+C encerra e mostra estatísticas)
 .\rping.exe google.com
